@@ -1,4 +1,4 @@
-const StellarSdk = require('stellar-sdk');
+const StellarSdk = require('@stellar/stellar-sdk');
 
 // 配置 Pi Network 节点和 Passphrase
 // 注意：以下是 Pi Testnet 的配置。如果是主网，请更改为 Mainnet 配置。
