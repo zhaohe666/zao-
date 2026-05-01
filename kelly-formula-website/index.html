@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>凯利公式计算器</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>凯利公式计算器</h1>
+      <p class="hero-subtitle">科学管理仓位，最大化长期复利增长</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 公式说明 -->
+    <section class="card formula-card">
+      <h2>什么是凯利公式？</h2>
+      <div class="formula-display">
+        <span class="formula-text">f* = (b × p − q) / b</span>
+      </div>
+      <div class="formula-vars">
+        <div class="var-item"><span class="var-symbol">f*</span><span class="var-desc">最优投入比例</span></div>
+        <div class="var-item"><span class="var-symbol">b</span><span class="var-desc">赔率（盈利/本金）</span></div>
+        <div class="var-item"><span class="var-symbol">p</span><span class="var-desc">获胜概率</span></div>
+        <div class="var-item"><span class="var-symbol">q</span><span class="var-desc">失败概率 = 1 − p</span></div>
+      </div>
+      <p class="formula-intro">
+        凯利公式由数学家约翰·拉里·凯利于 1956 年提出，用于确定每次投注（投资）中应使用的最优资金比例，
+        使长期复利增长率最大化，同时避免破产。
+      </p>
+    </section>
+
+    <!-- 计算器 -->
+    <section class="card calculator-card">
+      <h2>计算器</h2>
+      <div class="calc-grid">
+        <div class="input-group">
+          <label for="winProb">获胜概率 p</label>
+          <div class="input-wrapper">
+            <input type="range" id="winProbSlider" min="1" max="99" value="55" />
+            <input type="number" id="winProb" min="1" max="99" value="55" step="0.1" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="odds">赔率 b（净赔率）</label>
+          <div class="input-wrapper">
+            <input type="range" id="oddsSlider" min="0.1" max="10" value="1" step="0.1" />
+            <input type="number" id="odds" min="0.1" max="100" value="1" step="0.01" />
+            <span class="unit">倍</span>
+          </div>
+          <p class="hint">例：赔率 1 表示赢 1 赔 1；赔率 2 表示赢 1 赔 2</p>
+        </div>
+
+        <div class="input-group">
+          <label for="capital">当前本金</label>
+          <div class="input-wrapper">
+            <input type="number" id="capital" min="1" value="100000" step="1000" />
+            <span class="unit">元</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-item highlight">
+          <span class="result-label">最优投入比例 f*</span>
+          <span class="result-value" id="kellyFraction">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">推荐投入金额</span>
+          <span class="result-value" id="kellyAmount">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">半凯利（保守）</span>
+          <span class="result-value" id="halfKellyAmount">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">期望收益率（单次）</span>
+          <span class="result-value" id="expectedReturn">—</span>
+        </div>
+      </div>
+
+      <div id="warningBox" class="warning-box hidden">
+        <span>⚠ 负期望值——此赌注不建议参与！</span>
+      </div>
+    </section>
+
+    <!-- 模拟图表 -->
+    <section class="card chart-card">
+      <h2>资金增长模拟</h2>
+      <div class="sim-controls">
+        <div class="input-group">
+          <label for="rounds">模拟轮数</label>
+          <input type="number" id="rounds" min="10" max="500" value="100" step="10" />
+        </div>
+        <div class="input-group">
+          <label for="simCount">模拟路径数</label>
+          <select id="simCount">
+            <option value="5">5 条</option>
+            <option value="20" selected>20 条</option>
+            <option value="50">50 条</option>
+          </select>
+        </div>
+        <button id="runSim" class="btn-primary">重新模拟</button>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </section>
+
+    <!-- 比较表格 -->
+    <section class="card compare-card">
+      <h2>不同仓位比例对比</h2>
+      <p class="section-desc">以当前参数，比较不同投入比例经过 <span id="compareRoundsLabel">100</span> 轮后的中位数资金变化：</p>
+      <div class="chart-wrapper">
+        <canvas id="compareChart"></canvas>
+      </div>
+    </section>
+
+    <!-- 知识科普 -->
+    <section class="card tips-card">
+      <h2>使用建议</h2>
+      <div class="tips-grid">
+        <div class="tip-item">
+          <div class="tip-icon">📐</div>
+          <h3>半凯利原则</h3>
+          <p>实战中通常使用 <strong>半凯利（f*/2）</strong>，可大幅降低波动，回报仅小幅减少，适合风险厌恶者。</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">🎯</div>
+          <h3>胜率至关重要</h3>
+          <p>公式对胜率 p 极为敏感。实际中胜率往往被高估，建议对 p 保持保守估计。</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">📊</div>
+          <h3>适用场景</h3>
+          <p>适用于体育博彩、股票期权、风险投资等具有明确赔率与概率估计的场景。</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">⚖️</div>
+          <h3>局限性</h3>
+          <p>凯利公式假设每轮独立且概率固定。现实市场中存在相关性与不确定性，需结合实际调整。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>凯利公式 © 2024 · 仅供学习参考，不构成投资建议</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
