@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PILEAKERS v5.3</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-block">
+      <span class="logo-pi">π</span>
+    </div>
+    <div>
+      <h1>PILEAKERS <span class="ver">v5.3</span></h1>
+      <p class="tagline">Pi Network · Claimable Balance Tool</p>
+    </div>
+    <div class="status-dot" id="statusDot" title="未连接"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── 服务器 & 费用 ── -->
+  <section class="card">
+    <h2><span class="icon">⚙</span> 基础配置</h2>
+    <div class="form-row">
+      <label>Horizon 服务器<small>每行一个 URL</small></label>
+      <textarea id="horizonUrls" rows="3" placeholder="https://api.mainnet.minepi.com&#10;http://your-node:8000"></textarea>
+    </div>
+    <div class="form-row2">
+      <div class="form-row">
+        <label>基础费用 <small>(stroops)</small></label>
+        <input type="number" id="baseFee" value="100000" min="100" />
+      </div>
+      <div class="form-row">
+        <label>目标地址 <small>(destination)</small></label>
+        <input type="text" id="destAddr" placeholder="G..." />
+      </div>
+      <div class="form-row">
+        <label>Memo 备注</label>
+        <input type="text" id="memo" value="ZENDSHOST" maxlength="28" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 钱包 ── -->
+  <section class="card">
+    <h2><span class="icon">🔑</span> 钱包配置</h2>
+    <div class="form-row">
+      <label>申领钱包助记词 <small>每行一个，支持多钱包</small></label>
+      <textarea id="mnemonics" rows="4" placeholder="word1 word2 word3 ... word24"></textarea>
+    </div>
+    <div class="form-row">
+      <label>付费钱包助记词 <small>fee payers — 每行一个</small></label>
+      <textarea id="feeMnemonics" rows="4" placeholder="word1 word2 word3 ... word24"></textarea>
+    </div>
+  </section>
+
+  <!-- ── 调度 ── -->
+  <section class="card">
+    <h2><span class="icon">⏱</span> 调度设置</h2>
+    <div class="toggle-row">
+      <label class="toggle">
+        <input type="checkbox" id="autoDetect" checked />
+        <span class="slider"></span>
+      </label>
+      <span>自动检测时间锁（推荐）</span>
+    </div>
+
+    <div id="manualPanel" class="manual-panel hidden">
+      <p class="hint-line">手动指定执行时间（本地时间）：</p>
+      <div class="time-row">
+        <div class="time-field"><label>年</label><input type="number" id="sYear"  class="tfield" value="2024" /></div>
+        <span class="sep">/</span>
+        <div class="time-field"><label>月</label><input type="number" id="sMon"   class="tfield" min="1" max="12" value="1" /></div>
+        <span class="sep">/</span>
+        <div class="time-field"><label>日</label><input type="number" id="sDay"   class="tfield" min="1" max="31" value="1" /></div>
+        <span class="sep gap"></span>
+        <div class="time-field"><label>时</label><input type="number" id="sHour"  class="tfield" min="0" max="23" value="12" /></div>
+        <span class="sep">:</span>
+        <div class="time-field"><label>分</label><input type="number" id="sMin"   class="tfield" min="0" max="59" value="0" /></div>
+        <span class="sep">:</span>
+        <div class="time-field"><label>秒</label><input type="number" id="sSec"   class="tfield" min="0" max="59" value="0" /></div>
+      </div>
+    </div>
+
+    <div class="form-row narrow">
+      <label>提前触发 <small>(秒)</small></label>
+      <input type="number" id="callBefore" value="3.000" step="0.001" min="0" />
+    </div>
+  </section>
+
+  <!-- ── 行动 ── -->
+  <section class="card action-card">
+    <button id="startBtn" class="btn-start">
+      <span class="btn-icon">⚡</span> 开始申领
+    </button>
+    <button id="stopBtn" class="btn-stop hidden">
+      ■ 停止
+    </button>
+
+    <div id="countdownWrap" class="countdown-wrap hidden">
+      <div class="countdown-label">倒计时</div>
+      <div id="countdown" class="countdown">--:--:--</div>
+      <div id="scheduleInfo" class="schedule-info"></div>
+    </div>
+  </section>
+
+  <!-- ── 日志 ── -->
+  <section class="card log-card">
+    <div class="log-header">
+      <h2><span class="icon">📋</span> 日志</h2>
+      <button id="clearBtn" class="btn-clear">清空</button>
+    </div>
+    <div id="logBox" class="log-box">
+      <span class="log-default">等待开始...</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  PILEAKERS v5.3 · Pi Network Claimable Balance Tool · 仅供学习研究
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
