@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pileakers
+    runtime: node
+    rootDir: pi-claimer
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 3000
+    plan: free
